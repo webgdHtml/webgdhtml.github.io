@@ -125,6 +125,49 @@
 </head>
 
 <body>
+    <script>
+        // Mobile keyboard workaround for Web Dashers
+        window.addEventListener('DOMContentLoaded', () => {
+            const mobileInput = document.createElement('input');
+            mobileInput.type = 'text';
+            mobileInput.id = 'mobile-text-input';
+            mobileInput.style.cssText = `
+                position: fixed;
+                opacity: 0;
+                pointer-events: none;
+                font-size: 16px;
+                border: none;
+                outline: none;
+                background: transparent;
+                color: transparent;
+                z-index: 9999;
+                left: 0;
+                top: 0;
+            `;
+            document.body.appendChild(mobileInput);
+
+            // Listen for taps on the game canvas to trigger the mobile keyboard
+            window.addEventListener('pointerdown', (e) => {
+                const canvas = document.querySelector('canvas');
+                if (canvas && (e.target === canvas || canvas.contains(e.target))) {
+                    mobileInput.style.display = 'block';
+                    mobileInput.focus();
+                }
+            });
+
+            // Sync typing back to game elements
+            mobileInput.addEventListener('input', (e) => {
+                window.dispatchEvent(new CustomEvent('mobile-input-change', { detail: e.target.value }));
+            });
+
+            mobileInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    mobileInput.blur();
+                    mobileInput.style.display = 'none';
+                }
+            });
+        });
+    </script>
 </body>
 
 </html>
