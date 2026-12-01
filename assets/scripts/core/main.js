@@ -50,7 +50,7 @@ const phaserConfig = {
   backgroundColor: "#000000",
   parent: document.body,
   input: {
-    windowEvents: false
+    windowEvents: true
   },
   render: {
     powerPreference: "default",
