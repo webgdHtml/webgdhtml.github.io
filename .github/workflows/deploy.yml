@@ -1,1 +1,63 @@
+name: Deploy Game Hub
 
+on:
+  push:
+    branches:
+      - New
+      - New2
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout launcher branch
+        uses: actions/checkout@v4
+        with:
+          ref: New2
+          path: launcher
+
+      - name: Checkout New
+        uses: actions/checkout@v4
+        with:
+          ref: New
+          path: build-new
+
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: build-main
+
+      - name: Prepare website
+        run: |
+          mkdir -p public/New public/main
+          cp -a build-new/. public/New/
+          cp -a build-main/. public/main/
+          cp -a launcher/. public/
+          rm -rf public/.git public/.github
+          rm -rf public/New/.git public/New/.github
+          rm -rf public/main/.git public/main/.github
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
